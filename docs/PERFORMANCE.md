@@ -62,3 +62,16 @@ EAS release `d37abe97-d916-49cf-94b4-c66ead9e8fa6` was installed and tested on t
 | 1080 × 2340 | 191,130 KiB (187 MiB), during startup | 188,496 KiB (184 MiB) | 2/638 |
 
 The 1080p run had a lower sampled peak than either horizontal-gallery 1080p run. The 1440p peak was higher than both original horizontal-gallery runs and occurred before entering the gallery. These are single runs of the new build. They do not establish a repeatable overall memory reduction or satisfy the 150 MB target. The phone was restored to its original resolution and density, with the vertical gallery release installed.
+
+### 60 fps scrolling target
+
+Android Perfetto FrameTimeline captured actual SurfaceFlinger presentation times for the app's main window on the same Samsung release at 1440 × 3120. The test counted distinct presented frames in four scripted active-scroll windows per screen. Each window excluded the first and last 350 ms of its gesture. The list used the cached catalogue. The Alaskan Klee Kai gallery was opened by deep link and scrolled in both directions.
+
+| Screen, default display settings | Presented frames | Mean during active scroll | Fewest frames in a complete one-second window | 95th-percentile presentation gap |
+| --- | ---: | ---: | ---: | ---: |
+| Breed list | 1,597 in 13.33 s | 119.8 fps | 119 | 8.33 ms |
+| Vertical gallery | 1,594 in 13.34 s | 119.5 fps | 118 | 8.33 ms |
+
+The list was tested again with a temporary 60 Hz peak refresh rate at the same resolution. It presented 804 frames in 13.38 seconds of active scrolling (60.09 fps). Each complete measured second contained 60 frames and the 95th-percentile presentation gap was 16.67 ms. Point memory samples after launch and after scrolling were 283,091 KiB (276 MiB) and 268,085 KiB (262 MiB) PSS. The 150 MB target was exceeded even at the 60 Hz setting. The phone's previous refresh rate setting was restored and verified.
+
+These results cover the scripted Android gestures on this phone. iOS sustained frame rate remains unmeasured.
