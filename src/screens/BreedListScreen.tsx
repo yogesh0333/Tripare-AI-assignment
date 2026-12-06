@@ -187,9 +187,9 @@ export default function App() {
       <FlatList
         data={visible}
         keyExtractor={(b) => b.id}
-        initialNumToRender={6}
-        maxToRenderPerBatch={8}
-        windowSize={5}
+        initialNumToRender={4}
+        maxToRenderPerBatch={4}
+        windowSize={3}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
