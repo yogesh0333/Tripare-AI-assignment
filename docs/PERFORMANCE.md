@@ -37,4 +37,28 @@ The release with the smaller list window, EAS build `bf3db4ac-9753-48c9-ba32-baf
 
 Both resolutions exceeded 150 MB. The 1080p override reduced the reported window buffers by 31,872 KiB (31 MiB). The larger change in total PSS also includes shifts in other memory categories. A post-flow 1440p snapshot showed 72,160 KiB EGL, 58,524 KiB GL, and 87,284 KiB native heap PSS. These are sampled measurements. Short-lived peaks may be higher, and the frame counts do not establish sustained FPS.
 
-A further 1440p comparison used the same flow on wider-window build `30242e6a-806a-45de-a055-e67555811018` and then repeated it on the smaller-window build. The highest samples were 236,911 KiB (231 MiB) and 312,896 KiB (306 MiB), respectively. The smaller window did not demonstrate a memory benefit in this comparison. Both builds used the horizontal gallery. The following change moves the gallery to a vertical list of 144 dp previews and uses the API thumbnail variant where available. A fresh release measurement is needed to quantify its effect.
+A further 1440p comparison used the same flow on wider-window build `30242e6a-806a-45de-a055-e67555811018` and then repeated it on the smaller-window build. The highest samples were 236,911 KiB (231 MiB) and 312,896 KiB (306 MiB), respectively. The smaller window did not demonstrate a memory benefit in this comparison. Both builds used the horizontal gallery.
+
+### Samsung memory isolation
+
+A separate release APK (`de52d68d-5d5f-48ff-bbb4-18d7f33a6c3e`) tested four modes on the same phone at 1440p. The blank mode was confirmed in the device UI. Each other mode ran the same list and horizontal gallery workflow once.
+
+| Mode | Highest sampled total PSS | Highest gallery sample |
+| --- | --- | --- |
+| Blank React Native screen | 125,423 KiB (122 MiB) | — |
+| Catalogue and gallery with photos disabled | 246,395 KiB (241 MiB) | 237,626 KiB (232 MiB) |
+| Regular catalogue and gallery | 311,233 KiB (304 MiB) | 306,451 KiB (299 MiB) |
+| Explicit decode caps and at most three adjacent gallery photos | 343,660 KiB (336 MiB) | 277,052 KiB (271 MiB) |
+
+Photos were a significant part of the measured footprint, and the text-only flow still exceeded the assignment budget. The explicit decode experiment lowered the gallery sample and raised the highest sample across the whole flow. This experimental decoder was kept out of the app. The vertical gallery uses the smaller source files directly.
+
+### Vertical gallery release
+
+EAS release `d37abe97-d916-49cf-94b4-c66ead9e8fa6` was installed and tested on the Samsung. It uses 144 dp previews in a vertical list. One checked API photo had a 200 × 200 thumbnail and a 450 × 600 medium variant. Both Android and iOS production bundles exported successfully. On the Android emulator, a saved gallery still displayed its previews after both Wi-Fi and mobile data were disabled. Networking was restored after the test.
+
+| Display | Highest sampled total PSS | Highest gallery sample | List deadline-janky frames |
+| --- | --- | --- | --- |
+| 1440 × 3120 | 319,221 KiB (312 MiB), during startup | 305,390 KiB (298 MiB) | 3/638 |
+| 1080 × 2340 | 191,130 KiB (187 MiB), during startup | 188,496 KiB (184 MiB) | 2/638 |
+
+The 1080p run had a lower sampled peak than either horizontal-gallery 1080p run. The 1440p peak was higher than both original horizontal-gallery runs and occurred before entering the gallery. These are single runs of the new build. They do not establish a repeatable overall memory reduction or satisfy the 150 MB target. The phone was restored to its original resolution and density, with the vertical gallery release installed.
