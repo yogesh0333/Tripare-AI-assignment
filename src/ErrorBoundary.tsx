@@ -1,7 +1,7 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 export class ErrorBoundary extends React.Component<
-  React.PropsWithChildren,
+  React.PropsWithChildren<{ feature?: string }>,
   { failed: boolean }
 > {
   state = { failed: false };
@@ -11,8 +11,8 @@ export class ErrorBoundary extends React.Component<
   render() {
     return this.state.failed ? (
       <View style={{ padding: 24 }}>
-        <Text>Something went wrong displaying this screen.</Text>
-        <Pressable onPress={() => this.setState({ failed: false })}>
+        <Text>Could not display {this.props.feature ?? 'this screen'}.</Text>
+        <Pressable accessibilityRole="button" onPress={() => this.setState({ failed: false })}>
           <Text>Try again</Text>
         </Pressable>
       </View>

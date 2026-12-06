@@ -20,4 +20,4 @@ export function encodeCache<
 export function decodeCache<T>(cache: unknown): { data: T[]; savedAt: number };
 export function selectEvictions(files: {uri: string; size: number; modified: number}[], limit: number, protectedUri: string): string[];
 export function matchesBreed(breed: import('./breeds/CatalogueContext').CatalogueBreed, query: string, groups: string[], filters: import('./Filters').Filters): boolean;
-export function createReconnectMonitor(sync: () => void): (online: boolean) => void;
+export function createReconnectMonitor(sync: () => void, skipInitialSync?: boolean): (online: boolean) => void;

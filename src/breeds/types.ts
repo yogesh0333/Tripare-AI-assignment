@@ -11,6 +11,10 @@ export type Photo = {
     source_url?: string;
   };
 };
+
+export function photoPreview(photo: Photo) {
+  return photo.thumb ?? photo.medium ?? photo.url;
+}
 export type BreedDetail = {
   id: string;
   attributes: {

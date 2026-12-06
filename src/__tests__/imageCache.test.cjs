@@ -22,6 +22,7 @@ function createCache(fileSize = 1024) {
     get size() { return files.get(this.uri)?.size ?? 0; }
     get modificationTime() { return files.get(this.uri)?.time ?? 0; }
     delete() { files.delete(this.uri); }
+    copy(target) { files.set(target.uri, { ...files.get(this.uri) }); }
     move(target) { const data = files.get(this.uri); files.delete(this.uri); files.set(target.uri, data); this.uri = target.uri; }
     static async downloadFileAsync(url, target, options) { downloads++; if (!network || options.signal.aborted) throw new Error('offline'); files.set(target.uri, {size:fileSize,time:downloads}); return target; }
   }
@@ -83,6 +84,17 @@ test('explicitly saved images remain available offline and duplicate URLs downlo
   assert.match(await cache.resolve('https://example.com/b.webp', signal), /^document\/breed-offline-pack\//);
   assert.deepEqual(progress, ['0/2', '1/2', '2/2']);
   assert.equal(cache.count(), 2);
+});
+
+test('saving an already viewed preview promotes the file without another download', async () => {
+  const cache = createCache();
+  const signal = new AbortController().signal;
+  const uri = 'https://example.com/seen.webp';
+  await cache.resolve(uri, signal);
+  cache.disconnect();
+  await cache.pin([uri], signal, () => {});
+  assert.match(await cache.resolve(uri, signal), /^document\/breed-offline-pack\//);
+  assert.equal(cache.count(), 1);
 });
 test('offline save reports network errors without claiming an image was saved', async () => {
   const cache = createCache();

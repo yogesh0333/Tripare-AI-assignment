@@ -1,9 +1,10 @@
-import { pinImages } from "../../CachedImage";
-import { BreedGallery, photoPreview } from "../../breeds/BreedGallery";
-import { Range } from "../../breeds/types";
+import { BreedGallery } from "../../breeds/BreedGallery";
+import { OfflinePhotosAction } from '../../breeds/OfflinePhotosAction';
+import { ErrorBoundary } from '../../ErrorBoundary';
+import { photoPreview, type Range } from "../../breeds/types";
 import { useBreedDetail } from "../../breeds/useBreedDetail";
-import { router, useLocalSearchParams } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
+import React, { useState } from "react";
 import {
   Pressable,
   ScrollView,
@@ -21,28 +22,17 @@ function Text(props: React.ComponentProps<typeof NativeText>) {
 
 const range = (r?: Range, unit = "") =>
   r ? `${r.min ?? "—"}–${r.max ?? "—"} ${unit}` : "Unknown";
-export default function Details() {
+export default function DetailsRoute() {
+  const { id } = useLocalSearchParams<'/breed/[id]'>();
+  if (typeof id !== 'string' || !id) return <Redirect href="/" />;
+  return <ErrorBoundary key={id} feature="breed details"><Details id={id} /></ErrorBoundary>;
+}
+
+function Details({ id }: { id: string }) {
   const dark = useColorScheme() === 'dark';
-  const { id } = useLocalSearchParams<{ id: string }>();
   const breed = useBreedDetail(id);
   const [tab, setTab] = useState<"Overview" | "Traits" | "Gallery">("Overview");
-  const [downloadStatus, setDownloadStatus] = useState('');
-  const [downloading, setDownloading] = useState(false);
-  const download = useRef<AbortController | null>(null);
-  useEffect(() => () => download.current?.abort(), []);
   const a = breed?.attributes;
-  const saveForOffline = async () => {
-    if (!a || downloading) return;
-    const controller = new AbortController();
-    download.current = controller;
-    setDownloading(true);
-    const urls = (a.images ?? []).map(photoPreview).filter((url): url is string => Boolean(url));
-    try {
-      await pinImages(urls, controller.signal, (done,total) => setDownloadStatus(`Saving images ${done}/${total}`));
-      setDownloadStatus('Images saved for offline use.');
-    } catch (error) { if (!controller.signal.aborted) setDownloadStatus(error instanceof Error ? error.message : 'Could not save images.'); }
-    finally { if (!controller.signal.aborted) setDownloading(false); }
-  };
   return (
     <SafeAreaView style={[s.page, dark && {backgroundColor:'#121a28'}]}>
       <Pressable
@@ -72,11 +62,11 @@ export default function Details() {
         <Text>Loading saved details…</Text>
       ) : tab === "Gallery" ? (
         <View style={s.gallery}>
-          <Pressable accessibilityRole="button" disabled={downloading} onPress={() => void saveForOffline()} style={s.offlineButton}>
-            <Text style={{color:'#17223b'}}>{downloading ? 'Saving…' : 'Save this breed’s images offline'}</Text>
-          </Pressable>
-          {!!downloadStatus && <Text accessibilityLiveRegion="polite">{downloadStatus}</Text>}
-          <BreedGallery photos={a.images} />
+          <OfflinePhotosAction
+            label="Save this breed’s images offline"
+            getPhotos={async () => (a.images ?? []).map(photoPreview).filter((url): url is string => Boolean(url))}
+          />
+          <ErrorBoundary feature="the photo gallery"><BreedGallery photos={a.images} /></ErrorBoundary>
         </View>
       ) : (
         <ScrollView contentContainerStyle={s.content}>
@@ -156,7 +146,6 @@ const s = StyleSheet.create({
   link: { color: "#315bd7", paddingVertical: 8 },
   title: { fontSize: 26, fontWeight: "800", color: "#17223b" },
   tabs: { flexDirection: "row", gap: 8, marginVertical: 16 },
-  offlineButton: {alignSelf:'flex-start', backgroundColor:'#b9caff', padding:10, borderRadius:8, marginBottom:10},
   tab: { padding: 10, backgroundColor: "#e9ebf0", borderRadius: 8 },
   active: { backgroundColor: "#b9caff" },
   content: { gap: 14, paddingBottom: 40 },

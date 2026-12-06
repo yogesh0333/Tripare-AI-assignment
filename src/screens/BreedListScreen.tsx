@@ -3,6 +3,8 @@ import { emptyFilters, FilterControls } from "../Filters";
 import { CachedImage } from "../CachedImage";
 import { sizeBand, matchesBreed } from "../domain";
 import { useCatalogueSync } from "../breeds/useCatalogueSync";
+import { breedRepository } from '../breeds/repository';
+import { OfflinePhotosAction } from '../breeds/OfflinePhotosAction';
 import { CatalogueBreed as Breed } from "../breeds/CatalogueContext";
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -184,6 +186,7 @@ export default function App() {
         ))}
       </ScrollView>
       <FilterControls value={filters} onChange={setFilters} />
+      {!!breeds.length && <OfflinePhotosAction label="Save all breed photos offline" getPhotos={() => breedRepository.cataloguePhotoUris()} />}
       <FlatList
         data={visible}
         keyExtractor={(b) => b.id}
@@ -248,12 +251,10 @@ const s = StyleSheet.create({
     backgroundColor: "#fff",
     borderRadius: 12,
     marginBottom: 10,
-    overflow: "hidden",
     flexDirection: "row",
     minHeight: 100,
-    elevation: 1,
   },
-  thumb: { width: 94, height: 100, backgroundColor: "#dce3ef" },
+  thumb: { width: 94, height: 100, borderTopLeftRadius: 12, borderBottomLeftRadius: 12, backgroundColor: "#dce3ef" },
   body: { flex: 1, padding: 10, gap: 3 },
   name: { fontSize: 16, fontWeight: "700", color: "#17223b" },
   description: { color: "#445168", lineHeight: 20 },

@@ -52,8 +52,11 @@ function matchesBreed(breed, query, groups, filters) {
     (!filters.allergy.length || (typeof a.hypoallergenic === 'boolean' && filters.allergy.includes(a.hypoallergenic ? 'Yes' : 'No'))) &&
     (!filters.traits.length || filters.traits.some(trait => typeof traits[`good_with_${trait}`] === 'number' && traits[`good_with_${trait}`] >= 4));
 }
-function createReconnectMonitor(sync) {
-  let wasOnline = false;
-  return online => { if (online && !wasOnline) sync(); wasOnline = online; };
+function createReconnectMonitor(sync, skipInitialSync = false) {
+  let wasOnline;
+  return online => {
+    if (online && !wasOnline && (wasOnline !== undefined || !skipInitialSync)) sync();
+    wasOnline = online;
+  };
 }
 module.exports = { sizeBand, normalize, encodeCache, decodeCache, selectEvictions, matchesBreed, createReconnectMonitor };

@@ -10,6 +10,7 @@ const directory = new Directory(Paths.cache, "breed-images");
 const offlineDirectory = new Directory(Paths.document, "breed-offline-pack");
 const offlineLimit = 512 * 1024 * 1024;
 let queue: Promise<void> = Promise.resolve();
+let offlineQueue: Promise<void> = Promise.resolve();
 function filename(url: string) {
   let hash = 2166136261;
   let second = 5381;
@@ -18,12 +19,21 @@ function filename(url: string) {
   return `${(hash >>> 0).toString(16)}-${(second >>> 0).toString(16)}.img`;
 }
 /** Explicitly pin selected images; never silently evict other pinned images. */
-export async function pinImages(urls: string[], signal: AbortSignal, onProgress: (done: number, total: number) => void): Promise<void> {
+export function pinImages(urls: string[], signal: AbortSignal, onProgress: (done: number, total: number) => void): Promise<void> {
+  const job = offlineQueue.then(() => saveImages(urls, signal, onProgress));
+  offlineQueue = job.catch(() => {});
+  return job;
+}
+
+async function saveImages(urls: string[], signal: AbortSignal, onProgress: (done: number, total: number) => void) {
+  if (signal.aborted) throw new Error('Download canceled.');
   offlineDirectory.create({idempotent:true, intermediates:true});
   const files = offlineDirectory.list().filter((file): file is File => file instanceof File);
   let used = files.reduce((sum, file) => sum + file.size, 0);
   const unique = [...new Set(urls.filter(Boolean))];
-  if (!unique.length) throw new Error('This breed has no images to download.');
+  if (!unique.length) throw new Error('No photos are available to download.');
+  let failed = 0;
+  let firstFailure: unknown;
   onProgress(0, unique.length);
   for (const [index, url] of unique.entries()) {
     if (signal.aborted) throw new Error('Download canceled.');
@@ -32,16 +42,29 @@ export async function pinImages(urls: string[], signal: AbortSignal, onProgress:
       const partial = new File(offlineDirectory, `${filename(url)}.partial`);
       if (partial.exists) { used -= partial.size; partial.delete(); }
       try {
-        const downloaded = await File.downloadFileAsync(url, partial, {signal});
+        const browsingCopy = new File(directory, filename(url));
+        if (browsingCopy.exists) browsingCopy.copy(partial);
+        const downloaded = partial.exists ? partial : await File.downloadFileAsync(url, partial, {signal});
         if (signal.aborted) throw new Error('Download canceled.');
         if (!downloaded.size) throw new Error('An image download was empty.');
-        if (used + downloaded.size > offlineLimit) throw new Error('Offline storage limit of 512 MiB reached.');
-        used += downloaded.size;
+        if (used + downloaded.size > offlineLimit) {
+          downloaded.delete();
+          throw new RangeError('Offline storage limit of 512 MiB reached.');
+        }
+        const size = downloaded.size;
         downloaded.move(target);
-      } catch (error) { if (partial.exists) partial.delete(); throw error; }
+        used += size;
+      } catch (error) {
+        if (partial.exists) partial.delete();
+        if (signal.aborted || error instanceof RangeError) throw error;
+        failed++;
+        firstFailure ??= error;
+      }
     }
     onProgress(index + 1, unique.length);
   }
+  if (failed === 1 && unique.length === 1) throw firstFailure;
+  if (failed) throw new Error(`Saved ${unique.length - failed} of ${unique.length} photos. Retry for the remaining photos.`);
 }
 function cachedFileUri(url: string) {
   const file = filename(url);

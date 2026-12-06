@@ -1,12 +1,8 @@
 import { FlatList, Linking, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { CachedImage } from '../CachedImage';
-import type { Photo } from './types';
+import { photoPreview, type Photo } from './types';
 
 const emptyPhotos: Photo[] = [];
-
-export function photoPreview(photo: Photo) {
-  return photo.thumb ?? photo.medium ?? photo.url;
-}
 
 export function BreedGallery({ photos = emptyPhotos }: { photos?: Photo[] }) {
   const dark = useColorScheme() === 'dark';
