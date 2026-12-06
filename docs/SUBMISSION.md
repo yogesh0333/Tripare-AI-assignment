@@ -8,4 +8,4 @@ The Samsung baseline ran the complete 283-breed list above 60 fps and accepted a
 
 Images are loaded on demand by default. The catalogue offers an explicit full preview download, and the Gallery offers a per-breed download. Both share the 512 MiB persistent storage cap.
 
-The assignment is pushed to the private repository `yogesh0333/Tripare-AI-assignment`. Confirm that the intended reviewer has access before submitting the link.
+The assignment is pushed to the public repository `yogesh0333/Tripare-AI-assignment`. Reviewers can open the repository without an invitation.
