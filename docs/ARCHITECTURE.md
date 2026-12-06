@@ -1,0 +1,3 @@
+# Architecture
+
+The persisted cache is read before the network, so saved content is interactive immediately. NetInfo triggers a background refresh on reconnection. API pagination metadata controls the number of pages; requests are bounded in batches of three and deduplicated by breed ID. AsyncStorage holds a versioned object with breeds keyed by ID, group labels keyed by ID, and a sync timestamp. Legacy array caches are read during migration. A failed refresh never removes a valid cache. Detail refreshes are stored separately by ID. Image files are downloaded on demand into a 20 MiB cache and oldest files are evicted. An explicit Gallery action can save one breed's images in separate persistent storage capped at 512 MiB.

@@ -1,0 +1,25 @@
+# Performance
+
+Android emulator: Pixel 4a, API 36, Expo Go development build. The catalogue loaded and the detail overview opened. With emulator Wi-Fi and mobile data disabled, the cached list and offline banner remained visible; connectivity was restored afterwards. See `screenshots/android-list.png`.
+
+`adb shell dumpsys meminfo host.exp.exponent` reported 300,555 KiB total PSS while the app was running. This includes Expo Go, is not a release-build measurement, and exceeds the assignment's 150 MB target. An Android production export produced a 2.6 MB Hermes bundle (26 additional assets). A short emulator scroll sample from `gfxinfo` recorded 16 frames, 14 janky, with median 73 ms. This small software-rendered Expo Go sample does not prove release performance, and does not meet the 60 fps target. A release build profile remains necessary.
+
+FlatList now uses an initial render of 6, batches of 8, and a 5-viewport window. Queued or in-flight image downloads are canceled when their component unmounts. These settings can trade memory for blank rows on fast scroll and need release-device validation.
+
+iOS simulator: EAS Release build `dd54d774-6b6c-4a99-b041-14f836ca697a`, iPhone 17 simulator, iOS 26.0. The catalogue loaded successfully. The simulator process RSS sampled using `ps` was 235,136 KiB (approximately 230 MiB); RSS is not directly comparable to the physical-device memory target. An Instruments App Launch trace was captured, but the exported lifecycle table contained no timing rows, so time to interactive was not established. A subsequent layout-only change fixed clipping in the group-filter row. A release-device startup, scrolling and memory profile is still needed.
+
+The later EAS simulator Release build `44925279-4d8d-41aa-80a8-68bbf30f7d37` also loaded the cached catalogue and displayed the group filters. A `ps` sample approximately three seconds after launch reported 296,112 KiB RSS (approximately 289 MiB). This is a simulator process measurement, not physical-device memory or an interactive-startup measurement. Scrolling FPS and the under-3-second interactive target remain unverified.
+
+After memoizing list rows, EAS simulator Release build `61307509-aa50-4183-9eed-33b6257a03cf` loaded the cached list. A `ps` sample approximately three seconds after launch reported 303,280 KiB RSS (approximately 296 MiB). These isolated simulator RSS samples are not controlled benchmarks and do not demonstrate a memory improvement. The memoization is intended to avoid rerendering unchanged rows during screen state changes; frame-rate impact has not been measured. Physical-device release profiling remains necessary for all three targets.
+
+After reducing the list window and adding image-download cancellation, simulator Release build `9db36257-832a-4ee1-9a11-fffdce57f599` loaded the cached list. A `ps` sample at approximately three seconds was 265,984 KiB RSS (about 260 MiB). The samples are single simulator observations under uncontrolled conditions, not proof of a reduction or of meeting the 150 MB physical-device target. A short Android Expo Go sample after the change showed 22 of 22 frames classified as janky; software rendering, workload and sample size prevent comparison to a release target. No reliable interactive-startup or sustained scrolling FPS measurement was captured.
+
+## Physical Android release measurement
+
+Samsung SM-S948B, Android 17, EAS APK build `eca696ed-a972-4399-bbb3-47bce1ab3383`, 6 December 2026. The catalogue was synced before testing. Two `am start -W -S` cold launches reported Android `TotalTime` of 124 ms and 194 ms. This is the system's first-display timing, not React Native time to interactive. A subsequent launch plus UI hierarchy capture took 3,109 ms end-to-end and showed cached breed rows; hierarchy capture overhead prevents concluding whether the interactive target was met.
+
+After resetting `gfxinfo`, ten automated swipes and the subsequent capture produced 807 frames, three reported janky (0.37%), median 14 ms, 90th/95th percentile 17 ms, and 99th percentile 19 ms. The collection interval also included time outside the swipes, and Android's deadline-based jank statistic is not a direct sustained FPS measurement. It does not establish 60 fps across the whole catalogue.
+
+`dumpsys meminfo` reported 269,984 KiB PSS near startup and 235,898 KiB PSS after the second scroll run (approximately 264 and 230 MiB respectively); both exceed 150 MB. These are point samples, not a peak or full-session profile. Android Studio profiler screenshots and a repeatable time-to-interactive and sustained-FPS trace remain outstanding.
+
+For a follow-up baseline, the same Release app was force-stopped and relaunched with cached data; after ten seconds it reported 188,745 KiB PSS (about 184 MiB). A subsequent experimental Release build `74e0041c-04e9-49a1-830b-33257c0adc4d` requests RGB decoding for list thumbnails on Android and early resizing on iOS. The device disconnected before the comparison, so its effect and visual quality remain unverified. The decoder may ignore the requested format, and RGB decoding can reduce color precision or omit transparency.

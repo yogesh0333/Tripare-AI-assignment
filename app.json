@@ -2,14 +2,17 @@
   "expo": {
     "name": "assignment-",
     "slug": "assignment-",
+    "scheme": "tripare-dogs",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yogi0333.triparedogs"
     },
     "android": {
+      "package": "com.yogi0333.triparedogs",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -20,6 +23,21 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "3f44b4a9-b24c-4941-a14e-8c78e7f55cf9"
+      }
+    },
+    "owner": "yogi0333"
   }
 }

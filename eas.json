@@ -1,0 +1,7 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "local" },
+  "build": {
+    "simulator-release": { "ios": { "simulator": true, "buildConfiguration": "Release" } },
+    "android-profile": { "distribution": "internal", "android": { "buildType": "apk" } }
+  }
+}
