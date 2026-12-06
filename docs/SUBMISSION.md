@@ -6,4 +6,4 @@ Before submitting, capture release-build profiler and memory screenshots; valida
 
 Images are loaded on demand by default. The Gallery offers an explicit per-breed offline download with a 512 MiB persistent storage cap; unseen or evicted images of other breeds may still need a network connection.
 
-No Git remote is configured in this workspace. Choose a repository and visibility before publishing. Review the working tree and any environment files before committing or pushing.
+The assignment is pushed to the private repository `yogesh0333/Tripare-AI-assignment`. Confirm that the intended reviewer has access before submitting the link.
