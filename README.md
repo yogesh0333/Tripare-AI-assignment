@@ -28,18 +28,17 @@ flowchart LR
 
 See `docs/` for architecture, decisions, and performance notes.
 
-The app loads the persisted catalogue before syncing. Pages are fetched in bounded batches with exponential retries, and the previous cache remains available if any page fails. The catalogue and sync status use Context and a reducer. Detail refreshes are stored separately; system light and dark appearance is supported.
+The app loads a compact persisted list before syncing. Pages are fetched in bounded batches with exponential retries, and the previous cache remains available if any page fails. AsyncStorage keeps the full snapshot for offline details. A Context and reducer share catalogue and sync state across routes without a separate state library. System light and dark appearance is supported.
 
-The 20 MiB image cache downloads previews as they are rendered and evicts older files when needed. The vertical Gallery uses small previews with photo credits and a source link where available. Select **Save this breed’s images offline** while online to store its available previews in separate, persistent storage, capped at 512 MiB. A failed download reports an error. Retrying continues with previews already saved. Unseen or evicted images of other breeds may still need a connection.
+The 20 MiB image cache downloads previews as they are displayed. For full offline access, sync the catalogue and select **Save all breed photos offline**. The Gallery also offers a per-breed download. The offline store has a shared 512 MiB cap, and a retry continues with missing photos. Photo credits and source links remain in each gallery row.
 
 ## Performance and verification
 
-Run `npm run verify` for tests, typechecking, and lint. Android Release build `eca696ed-a972-4399-bbb3-47bce1ab3383` was exercised on a Samsung SM-S948B. A short scroll sample reported 3 janky frames in 807, but is not a sustained FPS measurement. Point memory samples ranged from about 184 to 264 MiB PSS, above the 150 MB target. Android first-display times were 124–194 ms; time to interactive has not been established. The Android Hermes bundle export measured 2.6 MB. See [the detailed report](docs/PERFORMANCE.md) for methodology and limitations.
+Run `npm run verify` for tests, typechecking, and lint. The Samsung release presented 60 frames in every complete measured second with the display capped at 60 Hz. It used 262 MiB PSS after the test, above the 150 MB target. The production export contains 2,605,821 bytes of Android Hermes bytecode, 2,618,654 bytes of iOS Hermes bytecode, and 26,760 bytes of shared bundled assets. See [the performance report](docs/PERFORMANCE.md) for the build IDs, conditions, and other measurements.
 
 ## Screenshots
 
 - [Android list](docs/screenshots/android-list.png)
-- [iOS list, light appearance](docs/screenshots/ios-list-light.png)
 - [Android dark appearance](docs/screenshots/android-list-dark.png)
 - [Android filter](docs/screenshots/android-filter.png)
 - [Android traits](docs/screenshots/android-traits.png)

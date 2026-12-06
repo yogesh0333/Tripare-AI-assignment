@@ -22,8 +22,8 @@ function createCache(fileSize = 1024) {
     get size() { return files.get(this.uri)?.size ?? 0; }
     get modificationTime() { return files.get(this.uri)?.time ?? 0; }
     delete() { files.delete(this.uri); }
-    copy(target) { files.set(target.uri, { ...files.get(this.uri) }); }
-    move(target) { const data = files.get(this.uri); files.delete(this.uri); files.set(target.uri, data); this.uri = target.uri; }
+    async copy(target) { await Promise.resolve(); files.set(target.uri, { ...files.get(this.uri) }); }
+    async move(target) { await Promise.resolve(); const data = files.get(this.uri); files.delete(this.uri); files.set(target.uri, data); this.uri = target.uri; }
     static async downloadFileAsync(url, target, options) { downloads++; if (!network || options.signal.aborted) throw new Error('offline'); files.set(target.uri, {size:fileSize,time:downloads}); return target; }
   }
   const source = fs.readFileSync(path.join(__dirname, '../CachedImage.tsx'), 'utf8');

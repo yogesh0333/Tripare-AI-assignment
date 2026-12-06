@@ -43,7 +43,7 @@ async function saveImages(urls: string[], signal: AbortSignal, onProgress: (done
       if (partial.exists) { used -= partial.size; partial.delete(); }
       try {
         const browsingCopy = new File(directory, filename(url));
-        if (browsingCopy.exists) browsingCopy.copy(partial);
+        if (browsingCopy.exists) await browsingCopy.copy(partial);
         const downloaded = partial.exists ? partial : await File.downloadFileAsync(url, partial, {signal});
         if (signal.aborted) throw new Error('Download canceled.');
         if (!downloaded.size) throw new Error('An image download was empty.');
@@ -52,7 +52,7 @@ async function saveImages(urls: string[], signal: AbortSignal, onProgress: (done
           throw new RangeError('Offline storage limit of 512 MiB reached.');
         }
         const size = downloaded.size;
-        downloaded.move(target);
+        await downloaded.move(target);
         used += size;
       } catch (error) {
         if (partial.exists) partial.delete();
@@ -91,7 +91,7 @@ export function resolveCachedImage(url: string, signal: AbortSignal, fallbackCac
         downloaded.delete();
         return;
       }
-      downloaded.move(target);
+      await downloaded.move(target);
     } catch (error) {
       if (temporary.exists) temporary.delete();
       throw error;

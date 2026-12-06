@@ -1,0 +1,26 @@
+appId: com.yogi0333.triparedogs
+---
+- launchApp
+- assertVisible: Dog Explorer
+- tapOn: Search breeds
+- inputText: Klee Kai
+- pressKey: enter
+- extendedWaitUntil:
+    visible: '^Alaskan Klee Kai.*'
+    timeout: 30000
+- tapOn: '^Alaskan Klee Kai.*'
+- assertVisible: Overview
+- assertVisible: 'Life span:.*'
+- tapOn: Traits
+- assertVisible: 'energy:.*'
+- tapOn: Gallery
+- assertVisible: Save this breed’s images offline
+- assertVisible: Kobikleekai
+- tapOn: Save this breed’s images offline
+- extendedWaitUntil:
+    visible: Images saved for offline use.
+    timeout: 30000
+- swipe:
+    direction: UP
+- tapOn: Back to breeds
+- assertVisible: Dog Explorer
