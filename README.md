@@ -30,7 +30,7 @@ See `docs/` for architecture, decisions, and performance notes.
 
 The app loads the persisted catalogue before syncing. Pages are fetched in bounded batches with exponential retries, and the previous cache remains available if any page fails. The catalogue and sync status use Context and a reducer. Detail refreshes are stored separately; system light and dark appearance is supported.
 
-The 20 MiB image cache downloads thumbnails and gallery images as they are rendered and evicts older files when needed. In a breed's Gallery, select **Save this breed’s images offline** while online to download its available thumbnail and gallery variants into separate, persistent storage, capped at 512 MiB. A failed download reports an error; retrying continues with images already saved. Other breeds are not downloaded automatically, so their unseen or evicted images may still need a connection.
+The 20 MiB image cache downloads previews as they are rendered and evicts older files when needed. The vertical Gallery uses small previews with photo credits and a source link where available. Select **Save this breed’s images offline** while online to store its available previews in separate, persistent storage, capped at 512 MiB. A failed download reports an error. Retrying continues with previews already saved. Unseen or evicted images of other breeds may still need a connection.
 
 ## Performance and verification
 

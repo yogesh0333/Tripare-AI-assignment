@@ -25,3 +25,16 @@ After resetting `gfxinfo`, ten automated swipes and the subsequent capture produ
 For a follow-up baseline, the same Release app was force-stopped and relaunched with cached data; after ten seconds it reported 188,745 KiB PSS (about 184 MiB). A subsequent experimental Release build `74e0041c-04e9-49a1-830b-33257c0adc4d` requests RGB decoding for list thumbnails on Android and early resizing on iOS. The device disconnected before the comparison, so its effect and visual quality remain unverified. The decoder may ignore the requested format, and RGB decoding can reduce color precision or omit transparency.
 
 On reconnecting the Samsung on 6 December 2026, the experimental build was installed over the existing app and measured with the cached catalogue. Android reported 154 ms to first display, followed by a point sample of 202,589 KiB PSS (about 198 MiB). After ten automated swipes, `gfxinfo` reported 475 frames, 2 deadline-janky (0.42%), median 17 ms and 95th percentile 18 ms; a subsequent memory sample was 229,063 KiB PSS (about 224 MiB), including 88,708 KiB attributed to graphics. These samples exceed the 150 MB target, are not a controlled comparison, and do not establish sustained 60 fps or interactive startup time. Android Studio reported that Android platform 36 was missing when opening the APK; profiler screenshots remain outstanding. This experimental build predates the per-breed offline download feature.
+
+### Samsung display resolution comparison
+
+The release with the smaller list window, EAS build `bf3db4ac-9753-48c9-ba32-baf5affb9610`, was tested twice at each resolution with the cached catalogue. Each run cold-launched the process, swiped ten times through the list, entered a breed gallery, swiped three times horizontally, and returned to the list. The run order was 1440p, 1080p, 1080p, 1440p. The 1080p override reduced both display size and density by 25% to preserve the layout dimensions. The original 1440 × 3120 size and 600 dpi were restored and verified.
+
+| Display | Highest sampled total PSS across each run | Window buffers reported by `gfxinfo` | List deadline-janky frames |
+| --- | --- | --- | --- |
+| 1440 × 3120 | 312,525 and 310,946 KiB (305 and 304 MiB) | 72,160 KiB in both runs | 6/631 and 3/636 |
+| 1080 × 2340 | 196,885 and 198,817 KiB (192 and 194 MiB) | 40,288 KiB in both runs | 2/640 and 4/627 |
+
+Both resolutions exceeded 150 MB. The 1080p override reduced the reported window buffers by 31,872 KiB (31 MiB). The larger change in total PSS also includes shifts in other memory categories. A post-flow 1440p snapshot showed 72,160 KiB EGL, 58,524 KiB GL, and 87,284 KiB native heap PSS. These are sampled measurements. Short-lived peaks may be higher, and the frame counts do not establish sustained FPS.
+
+A further 1440p comparison used the same flow on wider-window build `30242e6a-806a-45de-a055-e67555811018` and then repeated it on the smaller-window build. The highest samples were 236,911 KiB (231 MiB) and 312,896 KiB (306 MiB), respectively. The smaller window did not demonstrate a memory benefit in this comparison. Both builds used the horizontal gallery. The following change moves the gallery to a vertical list of 144 dp previews and uses the API thumbnail variant where available. A fresh release measurement is needed to quantify its effect.

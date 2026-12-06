@@ -1,18 +1,16 @@
-import { CachedImage, pinImages } from "../../CachedImage";
+import { pinImages } from "../../CachedImage";
+import { BreedGallery, photoPreview } from "../../breeds/BreedGallery";
 import { Range } from "../../breeds/types";
 import { useBreedDetail } from "../../breeds/useBreedDetail";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Linking,
-  FlatList,
   Pressable,
   ScrollView,
   StyleSheet,
   Text as NativeText,
   View,
   useColorScheme,
-  useWindowDimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -32,15 +30,13 @@ export default function Details() {
   const [downloading, setDownloading] = useState(false);
   const download = useRef<AbortController | null>(null);
   useEffect(() => () => download.current?.abort(), []);
-  const {width} = useWindowDimensions();
-  const photoWidth = width - 40;
   const a = breed?.attributes;
   const saveForOffline = async () => {
     if (!a || downloading) return;
     const controller = new AbortController();
     download.current = controller;
     setDownloading(true);
-    const urls = (a.images ?? []).flatMap(photo => [photo.thumb ?? photo.url, photo.medium ?? photo.url].filter((url): url is string => Boolean(url)));
+    const urls = (a.images ?? []).map(photoPreview).filter((url): url is string => Boolean(url));
     try {
       await pinImages(urls, controller.signal, (done,total) => setDownloadStatus(`Saving images ${done}/${total}`));
       setDownloadStatus('Images saved for offline use.');
@@ -75,28 +71,12 @@ export default function Details() {
       {!a ? (
         <Text>Loading saved details…</Text>
       ) : tab === "Gallery" ? (
-        <View style={{flex:1}}>
-        <Pressable accessibilityRole="button" disabled={downloading} onPress={() => void saveForOffline()} style={s.offlineButton}>
-          <Text style={{color:'#17223b'}}>{downloading ? 'Saving…' : 'Save this breed’s images offline'}</Text>
-        </Pressable>
-        {!!downloadStatus && <Text accessibilityLiveRegion="polite">{downloadStatus}</Text>}
-        <FlatList
-          horizontal
-          pagingEnabled
-          data={a.images ?? []}
-          initialNumToRender={1}
-          maxToRenderPerBatch={1}
-          windowSize={3}
-          keyExtractor={(photo, index) => photo.url ?? String(index)}
-          getItemLayout={(_, index) => ({length:photoWidth, offset:photoWidth * index, index})}
-          renderItem={({item: photo}) => (
-            <View style={{width:photoWidth}}>
-              <CachedImage uri={photo.medium ?? photo.url} style={[s.image, {width:photoWidth}]}/>
-              <Text>{photo.attribution?.author ?? "Unknown author"} · {photo.attribution?.license ?? "Unknown license"}</Text>
-              <Text onPress={() => { if (photo.attribution?.source_url) void Linking.openURL(photo.attribution.source_url); }} style={s.link}>{photo.attribution?.source ?? "Source"}</Text>
-            </View>
-          )}
-        />
+        <View style={s.gallery}>
+          <Pressable accessibilityRole="button" disabled={downloading} onPress={() => void saveForOffline()} style={s.offlineButton}>
+            <Text style={{color:'#17223b'}}>{downloading ? 'Saving…' : 'Save this breed’s images offline'}</Text>
+          </Pressable>
+          {!!downloadStatus && <Text accessibilityLiveRegion="polite">{downloadStatus}</Text>}
+          <BreedGallery photos={a.images} />
         </View>
       ) : (
         <ScrollView contentContainerStyle={s.content}>
@@ -187,5 +167,5 @@ const s = StyleSheet.create({
     marginTop: 5,
   },
   fill: { height: 8, backgroundColor: "#315bd7", borderRadius: 4 },
-  image: { height: 300, backgroundColor: "#dce3ef" },
+  gallery: { flex: 1 },
 });

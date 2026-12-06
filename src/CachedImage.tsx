@@ -43,18 +43,22 @@ export async function pinImages(urls: string[], signal: AbortSignal, onProgress:
     onProgress(index + 1, unique.length);
   }
 }
-export function resolveCachedImage(url: string, signal: AbortSignal): Promise<string> {
+function cachedFileUri(url: string) {
+  const file = filename(url);
+  const saved = new File(offlineDirectory, file);
+  if (saved.exists) return saved.uri;
+  const cached = new File(directory, file);
+  return cached.exists ? cached.uri : undefined;
+}
+
+export function resolveCachedImage(url: string, signal: AbortSignal, fallbackCachedUri?: string): Promise<string> {
   let result = url;
   const job = queue.then(async () => {
     if (signal.aborted) return;
-    const offline = new File(offlineDirectory, filename(url));
-    if (offline.exists) { result = offline.uri; return; }
+    const cached = cachedFileUri(url);
+    if (cached) { result = cached; return; }
     directory.create({ idempotent: true, intermediates: true });
     const target = new File(directory, filename(url));
-    if (target.exists) {
-      result = target.uri;
-      return;
-    }
     const temporary = new File(directory, `${filename(url)}.partial`);
     if (temporary.exists) temporary.delete();
     let downloaded: File;
@@ -74,31 +78,38 @@ export function resolveCachedImage(url: string, signal: AbortSignal): Promise<st
     for (const file of files) if (evictions.has(file.uri)) file.delete();
     result = downloaded.uri;
   });
-  queue = job.catch(() => {});
-  return job.then(() => result).catch(() => url);
+  const completed = job.catch(() => {});
+  queue = completed;
+  return completed.then(() => {
+    if (result !== url || signal.aborted || !fallbackCachedUri || fallbackCachedUri === url) return result;
+    try { return cachedFileUri(fallbackCachedUri) ?? url; }
+    catch { return url; }
+  });
 }
 export function CachedImage({
   uri,
   style,
   thumbnail = false,
+  fallbackCachedUri,
 }: {
   uri?: string;
   style: StyleProp<ImageStyle>;
   thumbnail?: boolean;
+  fallbackCachedUri?: string;
 }) {
   const [source, setSource] = useState<{ url: string; local: string }>();
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
     if (uri)
-      void resolveCachedImage(uri, controller.signal).then((value) => {
+      void resolveCachedImage(uri, controller.signal, fallbackCachedUri).then((value) => {
         if (active) setSource({ url: uri, local: value });
       });
     return () => {
       active = false;
       controller.abort();
     };
-  }, [uri]);
+  }, [uri, fallbackCachedUri]);
   return (
     <Image
       source={source?.url === uri ? source?.local : undefined}

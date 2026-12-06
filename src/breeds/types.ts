@@ -1,5 +1,6 @@
 export type Range = { min?: number; max?: number };
 export type Photo = {
+  id?: string;
   url?: string;
   thumb?: string;
   medium?: string;

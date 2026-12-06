@@ -49,6 +49,15 @@ test('downloaded image is served from the filesystem while offline', async () =>
   assert.match(offline, /^cache\/breed-images\//);
   assert.equal(cache.count(), 1);
 });
+
+test('gallery preview falls back to a previously cached medium image while offline', async () => {
+  const cache = createCache();
+  const signal = new AbortController().signal;
+  const medium = 'https://example.com/medium.webp';
+  const local = await cache.resolve(medium, signal);
+  cache.disconnect();
+  assert.equal(await cache.resolve('https://example.com/thumb.webp', signal, medium), local);
+});
 test('aborted image request does not start a download', async () => {
   const cache = createCache();
   const controller = new AbortController();
