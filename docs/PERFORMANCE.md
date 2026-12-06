@@ -75,3 +75,9 @@ Android Perfetto FrameTimeline captured actual SurfaceFlinger presentation times
 The list was tested again with a temporary 60 Hz peak refresh rate at the same resolution. It presented 804 frames in 13.38 seconds of active scrolling (60.09 fps). Each complete measured second contained 60 frames and the 95th-percentile presentation gap was 16.67 ms. Point memory samples after launch and after scrolling were 283,091 KiB (276 MiB) and 268,085 KiB (262 MiB) PSS. The 150 MB target was exceeded even at the 60 Hz setting. The phone's previous refresh rate setting was restored and verified.
 
 These results cover the scripted Android gestures on this phone. iOS sustained frame rate remains unmeasured.
+
+### Full catalogue traversal and cached startup
+
+On the Samsung, release `d37abe97-d916-49cf-94b4-c66ead9e8fa6` scrolled from Alaskan Klee Kai to Tibetan Mastiff across the unfiltered 283-breed catalogue. Perfetto matched 2,624 presented frames in 21.95 seconds of active swipe windows, averaging 119.54 fps. The lowest measured swipe was 110.71 fps and the 95th-percentile presentation gap was 8.33 ms. The desktop screenshots show the [FrameTimeline recording](profiling/android-full-list.jpg) and [PSS samples during the traverse](profiling/android-scroll-memory.jpg). PSS peaked at 336,740 KiB (329 MiB), above the target. Sampling ran alongside the trace and does not capture every transient allocation.
+
+In a separate cached cold-launch trial of the same release, the app accepted a tap in Search and showed the keyboard within 1.58 seconds of the launch command. This establishes an upper bound for that interaction in one trial. The newer compact-index release has not yet been measured on the Samsung.

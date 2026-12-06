@@ -45,4 +45,4 @@ Run `npm run verify` for tests, typechecking, and lint. The Samsung release pres
 - [Android gallery](docs/screenshots/android-gallery.png)
 - [Android offline state](docs/screenshots/android-offline.png)
 
-The Android screenshots were captured in Expo Go and include its developer overlay. Profiler and memory screenshots are still to be captured on a release build.
+The app screenshots were captured in Expo Go. The release profiling evidence is available separately in the [full-list trace screenshot](docs/profiling/android-full-list.jpg) and the [scroll memory screenshot](docs/profiling/android-scroll-memory.jpg).
